@@ -38,7 +38,7 @@ export default function OrdersPage() {
               <div className="flex justify-between items-center border-b pb-3 mb-3">
                 <div>
                   <span className="text-xs text-slate-400">ID: {order._id}</span>
-                  <p className="font-bold text-lg">Total Pagado: ${order.total}</p>
+                  <p className="font-bold text-lg">Total Pagado: S/ {order.total}</p>
                 </div>
                 <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-amber-100 text-amber-800">
                   {order.status}
@@ -46,7 +46,7 @@ export default function OrdersPage() {
               </div>
               <ul className="text-sm text-slate-600 space-y-1">
                 {order.items.map((item: any, idx: number) => (
-                  <li key={idx}>• {item.quantity}x {item.name} (${item.price} c/u)</li>
+                  <li key={idx}>• {item.quantity}x {item.name} (S/ {item.price} c/u)</li>
                 ))}
               </ul>
             </div>

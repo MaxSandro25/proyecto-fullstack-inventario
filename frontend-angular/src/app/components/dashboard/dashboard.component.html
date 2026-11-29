@@ -74,7 +74,7 @@
         </select>
       </div>
       <div>
-        <label>Precio Unitario ($) *</label>
+        <label>Precio Unitario (S/) *</label>
         <input type="number" formControlName="price">
       </div>
       <div>
@@ -128,7 +128,7 @@
           </td>
           <td><span class="badge badge-blue">{{ p.sku }}</span></td>
           <td>{{ p.category }}</td>
-          <td><strong>${{ p.price }}</strong></td>
+          <td><strong>S/ {{ p.price }}</strong></td>
           <td>
             <span class="badge" [ngClass]="p.stock > 5 ? 'badge-success' : 'badge-danger'">
               {{ p.stock }} unid.
@@ -168,7 +168,7 @@
               • <strong>{{ item.quantity }}x</strong> {{ item.name }}
             </div>
           </td>
-          <td><strong style="color:#16a34a; font-size:15px;">${{ o.total }}</strong></td>
+          <td><strong style="color:#16a34a; font-size:15px;">S/ {{ o.total }}</strong></td>
           <td>
             <select [value]="o.status" (change)="changeStatus(o._id, $event)" style="width:150px; margin:0; font-weight:600;">
               <option value="pendiente">⏳ Pendiente</option>

@@ -150,7 +150,7 @@ export default function HomePage() {
                   </div>
                   <div className="mt-5 pt-4 border-t border-slate-100">
                     <div className="flex justify-between items-center mb-3">
-                      <span className="text-2xl font-extrabold text-slate-900">${p.price}</span>
+                      <span className="text-2xl font-extrabold text-slate-900">S/ {p.price}</span>
                       <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${p.stock > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
                         {p.stock > 0 ? `${p.stock} disp.` : 'Agotado'}
                       </span>
@@ -186,7 +186,7 @@ export default function HomePage() {
                 <div key={item.product._id} className="flex justify-between items-center text-sm bg-slate-50 p-2.5 rounded-lg">
                   <div>
                     <p className="font-semibold text-slate-800">{item.product.name}</p>
-                    <p className="text-xs text-slate-500">{item.quantity} x ${item.product.price}</p>
+                    <p className="text-xs text-slate-500">{item.quantity} x S/ {item.product.price}</p>
                   </div>
                   <button onClick={() => removeFromCart(item.product._id)} className="text-red-500 hover:text-red-700 font-bold px-2">
                     ✕
@@ -195,7 +195,7 @@ export default function HomePage() {
               ))}
               <div className="pt-3 border-t border-slate-200 flex justify-between items-center font-bold text-lg text-slate-900">
                 <span>Total:</span>
-                <span>${totalAmount}</span>
+                <span>S/ {totalAmount}</span>
               </div>
               <button
                 onClick={handleCheckout}
