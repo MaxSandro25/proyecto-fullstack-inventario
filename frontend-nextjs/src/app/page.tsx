@@ -8,6 +8,7 @@ const API_URL = 'https://onrender.com';
 
 export default function HomePage() {
   const [products, setProducts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [loadingOrder, setLoadingOrder] = useState(false);
@@ -15,14 +16,31 @@ export default function HomePage() {
   const router = useRouter();
 
   const fetchProducts = async () => {
-    const params = new URLSearchParams();
-    if (search) params.append('search', search);
-    if (category) params.append('category', category);
-    const res = await fetch(`${API_URL}/products?${params.toString()}`);
-    if (res.ok) setProducts(await res.json());
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (search) params.append('search', search);
+      if (category) params.append('category', category);
+      const res = await fetch(`${API_URL}/products?${params.toString()}`);
+      if (res.ok) {
+        const data = await res.json();
+        setProducts(Array.isArray(data) ? data : []);
+      }
+    } catch (err) {
+      console.error('Error cargando productos:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  useEffect(() => { fetchProducts(); }, [search, category]);
+  useEffect(() => {
+    fetchProducts();
+  }, [category]);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    fetchProducts();
+  };
 
   const handleCheckout = async () => {
     if (!token) { router.push('/login'); return; }
@@ -78,42 +96,66 @@ export default function HomePage() {
 
       <div className="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div className="lg:col-span-3">
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row gap-3">
-            <input type="text" placeholder="🔍 Buscar producto..." value={search} onChange={(e) => setSearch(e.target.value)} className="border border-slate-300 rounded-lg px-4 py-2.5 flex-1 text-sm" />
-            <select value={category} onChange={(e) => setCategory(e.target.value)} className="border border-slate-300 rounded-lg px-4 py-2.5 text-sm bg-white">
+          {/* Barra con Botón Buscar explícito */}
+          <form onSubmit={handleSearchSubmit} className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row gap-3">
+            <input
+              type="text"
+              placeholder="Buscar laptop, monitor, mouse..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="border border-slate-300 rounded-lg px-4 py-2.5 flex-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="border border-slate-300 rounded-lg px-4 py-2.5 text-sm bg-white"
+            >
               <option value="">Todas las categorías</option>
               <option value="Laptops">Laptops</option>
               <option value="Periféricos">Periféricos</option>
               <option value="Monitores">Monitores</option>
               <option value="Audio">Audio</option>
             </select>
-          </div>
+            <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-lg text-sm">
+              🔍 Buscar
+            </button>
+          </form>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
-            {products.map((p) => (
-              <div key={p._id} className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between">
-                <img src={p.imageUrl} alt={p.name} className="w-full h-48 object-cover bg-slate-100" />
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <span className="text-[11px] font-bold uppercase text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">{p.category}</span>
-                    <h3 className="font-bold text-slate-900 text-base mt-2">{p.name}</h3>
-                    <p className="text-xs text-slate-500 mt-1">{p.description}</p>
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-slate-100">
-                    <div className="flex justify-between items-center mb-3">
-                      <span className="text-xl font-extrabold text-slate-900">S/ {p.price}</span>
-                      <span className={`text-xs font-semibold px-2 py-1 rounded-full ${p.stock > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
-                        {p.stock > 0 ? `${p.stock} disp.` : 'Agotado'}
-                      </span>
+          {loading ? (
+            <div className="bg-white p-10 rounded-xl border border-slate-200 text-center text-slate-500">
+              Cargando catálogo desde MongoDB Atlas...
+            </div>
+          ) : products.length === 0 ? (
+            <div className="bg-white p-10 rounded-xl border border-slate-200 text-center text-slate-500">
+              No se encontraron productos con ese filtro.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+              {products.map((p) => (
+                <div key={p._id} className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between">
+                  <img src={p.imageUrl} alt={p.name} className="w-full h-48 object-cover bg-slate-100" />
+                  <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <span className="text-[11px] font-bold uppercase text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">{p.category}</span>
+                      <h3 className="font-bold text-slate-900 text-base mt-2">{p.name}</h3>
+                      <p className="text-xs text-slate-500 mt-1">{p.description}</p>
                     </div>
-                    <button disabled={p.stock === 0} onClick={() => addToCart(p)} className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-semibold py-2 rounded-lg text-sm">
-                      {p.stock > 0 ? '+ Agregar al Carrito' : 'Sin Stock'}
-                    </button>
+                    <div className="mt-4 pt-3 border-t border-slate-100">
+                      <div className="flex justify-between items-center mb-3">
+                        <span className="text-xl font-extrabold text-slate-900">S/ {p.price}</span>
+                        <span className={`text-xs font-semibold px-2 py-1 rounded-full ${p.stock > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
+                          {p.stock > 0 ? `${p.stock} disp.` : 'Agotado'}
+                        </span>
+                      </div>
+                      <button disabled={p.stock === 0} onClick={() => addToCart(p)} className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-semibold py-2 rounded-lg text-sm">
+                        {p.stock > 0 ? '+ Agregar al Carrito' : 'Sin Stock'}
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 h-fit sticky top-24">
