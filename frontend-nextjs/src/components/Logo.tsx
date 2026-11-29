@@ -23,7 +23,7 @@ export function LogoMark({ size = 36, className }: { size?: number; className?: 
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
     <span className={`font-extrabold tracking-tight leading-none ${className}`}>
-      NEXUS <span className="font-semibold text-blue-400">STORE</span>
+      TIENDA
     </span>
   );
 }

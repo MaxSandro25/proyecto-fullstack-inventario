@@ -68,7 +68,7 @@ export default function LoginPage() {
           <div className="mb-3 inline-flex items-center gap-2.5">
             <LogoMark size={34} />
             <span className="text-xl font-extrabold text-slate-900">
-              NEXUS <span className="text-blue-600">STORE</span>
+              TIENDA
             </span>
           </div>
 
