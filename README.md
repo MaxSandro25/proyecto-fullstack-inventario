@@ -3,9 +3,9 @@
 Proyecto desarrollado para el **Proceso de Aprendizaje 4 – Programación Web Avanzada**. Consiste en un backend centralizado con API REST y dos aplicaciones frontend independientes según el rol de usuario, desplegadas en la nube.
 
 ## Enlaces Desplegados
-- **API Backend (Render):** https://onrender.com
-- **Panel Administrativo (Angular 16 - Vercel):** https://vercel.app
-- **Plataforma de Clientes (Next.js - Vercel):** https://vercel.app
+- **API Backend (Render):** https://proyecto-fullstack-inventario.onrender.com
+- **Panel Administrativo (Angular 16 - Vercel):** https://proyecto-fullstack-inventario.vercel.app
+- **Plataforma de Clientes (Next.js - Vercel):** https://proyecto-fullstack-inventario-gwaj.vercel.app/
 
 ## Arquitectura y Stack Tecnológico
 - **Base de Datos:** MongoDB Atlas (Mongoose ODM).
