@@ -1,17 +1,52 @@
-<div style="display:flex; justify-content:center; align-items:center; height:100vh;">
-  <div class="card" style="width: 380px;">
-    <h2 style="text-align:center; margin-bottom:20px;">Panel Administrativo</h2>
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-      <label>Correo Electrónico</label>
-      <input type="email" formControlName="email" placeholder="admin@inventario.com">
+<div style="min-height:100vh; display:grid; grid-template-columns: 1.1fr 1fr; background:#fff;">
+  <!-- Panel Izquierdo Corporativo -->
+  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color:#fff; padding:60px; display:flex; flex-direction:column; justify-content:space-between;">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+        <rect width="40" height="40" rx="10" fill="#3b82f6"/>
+        <path d="M12 20L18 26L28 14" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span style="font-size:22px; font-weight:700; letter-spacing:-0.5px;">NEXUS <span style="color:#60a5fa;">ERP</span></span>
+    </div>
 
-      <label>Contraseña</label>
-      <input type="password" formControlName="password" placeholder="********">
+    <div>
+      <span style="background:rgba(59,130,246,0.25); color:#93c5fd; padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600;">
+        SISTEMA DE GESTIÓN DE VENTAS E INVENTARIO
+      </span>
+      <h1 style="font-size:38px; line-height:1.2; margin:20px 0 16px;">Control total de tu inventario y operaciones en tiempo real.</h1>
+      <p style="color:#cbd5e1; font-size:16px; line-height:1.6; max-width:460px;">
+        Administra productos, monitorea existencias críticas y supervisa las órdenes de compra sincronizadas con MongoDB Atlas.
+      </p>
+    </div>
 
-      <p *ngIf="errorMsg" style="color:#dc2626; font-size:14px;">{{ errorMsg }}</p>
-      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;" [disabled]="loginForm.invalid">
-        Ingresar al Sistema
-      </button>
-    </form>
+    <div style="font-size:13px; color:#94a3b8;">
+      Acceso exclusivo para personal autorizado • Autenticación protegida con JWT
+    </div>
+  </div>
+
+  <!-- Panel Derecho Formulario -->
+  <div style="display:flex; align-items:center; justify-content:center; padding:40px; background:#f8fafc;">
+    <div class="card" style="width:100%; max-width:420px; padding:36px;">
+      <div style="margin-bottom:28px;">
+        <h2 style="margin:0 0 8px; font-size:24px; color:#0f172a;">Bienvenido de nuevo</h2>
+        <p style="margin:0; color:#64748b; font-size:14px;">Ingresa tus credenciales de administrador para continuar</p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <label>Correo Corporativo</label>
+        <input type="email" formControlName="email" placeholder="admin@inventario.com">
+
+        <label>Contraseña</label>
+        <input type="password" formControlName="password" placeholder="••••••••••••">
+
+        <div *ngIf="errorMsg" style="background:#fee2e2; color:#b91c1c; padding:10px 14px; border-radius:8px; font-size:13px; margin-bottom:14px;">
+          {{ errorMsg }}
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:15px;" [disabled]="loginForm.invalid">
+          Iniciar Sesión en Panel Admin →
+        </button>
+      </form>
+    </div>
   </div>
 </div>

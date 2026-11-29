@@ -1,42 +1,71 @@
-<div style="background:#1e293b; color:#fff; padding:15px 30px; display:flex; justify-content:space-between; align-items:center;">
-  <h2 style="margin:0;">Gestión de Ventas e Inventario | Admin</h2>
-  <div>
-    <span style="margin-right:15px;">Hola, {{ adminName }}</span>
+<!-- Navbar Superior -->
+<header style="background:#0f172a; color:#fff; padding:14px 32px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:50; box-shadow: 0 2px 10px rgba(0,0,0,0.15);">
+  <div style="display:flex; align-items:center; gap:12px;">
+    <svg width="34" height="34" viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="10" fill="#2563eb"/>
+      <path d="M12 20L18 26L28 14" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <span style="font-size:18px; font-weight:700; letter-spacing:-0.5px;">NEXUS <span style="color:#60a5fa;">ERP</span></span>
+      <span style="display:block; font-size:11px; color:#94a3b8;">Panel Administrativo • Ventas e Inventario</span>
+    </div>
+  </div>
+
+  <div style="display:flex; align-items:center; gap:16px;">
+    <div style="text-align:right;">
+      <span style="display:block; font-size:13px; font-weight:600;">{{ adminName }}</span>
+      <span style="font-size:11px; color:#38bdf8;">Rol: Administrador</span>
+    </div>
     <button class="btn btn-danger" (click)="logout()">Cerrar Sesión</button>
   </div>
-</div>
+</header>
 
 <div class="container">
-  <!-- Tarjetas de Resumen -->
-  <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px; margin-bottom:20px;">
-    <div class="card" style="text-align:center;">
-      <h4 style="margin:0; color:#64748b;">Usuarios Registrados</h4>
-      <h1 style="margin:10px 0 0; color:#2563eb;">{{ stats.usersCount }}</h1>
+  <!-- Tarjetas KPI -->
+  <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px; margin-bottom:24px;">
+    <div class="card" style="margin:0; display:flex; align-items:center; justify-content:space-between; border-left:4px solid #2563eb;">
+      <div>
+        <span style="font-size:13px; font-weight:600; color:#64748b;">USUARIOS REGISTRADOS</span>
+        <h2 style="margin:8px 0 0; font-size:32px; color:#0f172a;">{{ stats.usersCount }}</h2>
+      </div>
+      <div style="background:#dbeafe; color:#2563eb; width:50px; height:50px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px;">👥</div>
     </div>
-    <div class="card" style="text-align:center;">
-      <h4 style="margin:0; color:#64748b;">Productos en Inventario</h4>
-      <h1 style="margin:10px 0 0; color:#16a34a;">{{ stats.productsCount }}</h1>
+
+    <div class="card" style="margin:0; display:flex; align-items:center; justify-content:space-between; border-left:4px solid #16a34a;">
+      <div>
+        <span style="font-size:13px; font-weight:600; color:#64748b;">PRODUCTOS EN CATÁLOGO</span>
+        <h2 style="margin:8px 0 0; font-size:32px; color:#0f172a;">{{ stats.productsCount }}</h2>
+      </div>
+      <div style="background:#dcfce7; color:#16a34a; width:50px; height:50px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px;">📦</div>
     </div>
-    <div class="card" style="text-align:center;">
-      <h4 style="margin:0; color:#64748b;">Pedidos / Ventas</h4>
-      <h1 style="margin:10px 0 0; color:#f59e0b;">{{ stats.ordersCount }}</h1>
+
+    <div class="card" style="margin:0; display:flex; align-items:center; justify-content:space-between; border-left:4px solid #f59e0b;">
+      <div>
+        <span style="font-size:13px; font-weight:600; color:#64748b;">PEDIDOS PROCESADOS</span>
+        <h2 style="margin:8px 0 0; font-size:32px; color:#0f172a;">{{ stats.ordersCount }}</h2>
+      </div>
+      <div style="background:#fef3c7; color:#d97706; width:50px; height:50px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px;">🛒</div>
     </div>
   </div>
 
   <!-- Formulario Reactivo CRUD Productos -->
   <div class="card">
-    <h3>{{ editingId ? 'Editar Producto' : 'Registrar Nuevo Producto' }}</h3>
-    <form [formGroup]="productForm" (ngSubmit)="saveProduct()" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:15px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:14px; margin-bottom:20px;">
+      <h3 style="margin:0; font-size:18px;">{{ editingId ? '✏️ Editar Producto Existente' : '➕ Registrar Nuevo Producto en Inventario' }}</h3>
+      <span class="badge badge-blue">Reactive Forms + MongoDB</span>
+    </div>
+
+    <form [formGroup]="productForm" (ngSubmit)="saveProduct()" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:16px;">
       <div>
-        <label>Código SKU</label>
-        <input type="text" formControlName="sku" placeholder="EJ: LAP-001">
+        <label>Código SKU *</label>
+        <input type="text" formControlName="sku" placeholder="EJ: LAP-LEN-01">
       </div>
       <div>
-        <label>Nombre del Producto</label>
-        <input type="text" formControlName="name" placeholder="Laptop Lenovo ThinkPad">
+        <label>Nombre del Producto *</label>
+        <input type="text" formControlName="name" placeholder="Laptop Lenovo ThinkPad X1">
       </div>
       <div>
-        <label>Categoría</label>
+        <label>Categoría *</label>
         <select formControlName="category">
           <option value="Laptops">Laptops</option>
           <option value="Periféricos">Periféricos</option>
@@ -45,58 +74,68 @@
         </select>
       </div>
       <div>
-        <label>Precio ($)</label>
+        <label>Precio Unitario ($) *</label>
         <input type="number" formControlName="price">
       </div>
       <div>
-        <label>Stock Disponible</label>
+        <label>Stock Disponible *</label>
         <input type="number" formControlName="stock">
       </div>
       <div>
-        <label>URL de Imagen</label>
+        <label>URL de Imagen (Unsplash)</label>
         <input type="text" formControlName="imageUrl">
       </div>
       <div style="grid-column: span 3;">
-        <label>Descripción</label>
-        <input type="text" formControlName="description" placeholder="Especificaciones breves del producto">
+        <label>Descripción Técnica *</label>
+        <input type="text" formControlName="description" placeholder="Procesador, memoria RAM, almacenamiento y características clave">
       </div>
-      <div style="grid-column: span 3; display:flex; gap:10px;">
+      <div style="grid-column: span 3; display:flex; gap:12px;">
         <button type="submit" class="btn btn-primary" [disabled]="productForm.invalid">
-          {{ editingId ? 'Actualizar Producto' : 'Guardar Producto' }}
+          {{ editingId ? 'Guardar Cambios' : 'Registrar Producto' }}
         </button>
-        <button type="button" class="btn btn-secondary" *ngIf="editingId" (click)="resetForm()">Cancelar</button>
+        <button type="button" class="btn btn-secondary" *ngIf="editingId" (click)="resetForm()">Cancelar Edición</button>
       </div>
     </form>
   </div>
 
   <!-- Tabla de Inventario -->
   <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3>Inventario Actual</h3>
-      <input type="text" placeholder="Buscar producto por nombre..." (input)="onSearch($event)" style="width:280px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:18px;">Inventario Actual en Tiempo Real</h3>
+      <input type="text" placeholder="🔍 Buscar por nombre de producto..." (input)="onSearch($event)" style="width:300px; margin:0;">
     </div>
     <table>
       <thead>
         <tr>
-          <th>SKU</th>
           <th>Producto</th>
+          <th>SKU</th>
           <th>Categoría</th>
           <th>Precio</th>
-          <th>Stock</th>
+          <th>Existencias</th>
           <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let p of products">
-          <td><strong>{{ p.sku }}</strong></td>
-          <td>{{ p.name }}</td>
-          <td>{{ p.category }}</td>
-          <td>${{ p.price }}</td>
           <td>
-            <span [style.color]="p.stock > 5 ? '#16a34a' : '#dc2626'"><strong>{{ p.stock }} unid.</strong></span>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img [src]="p.imageUrl" alt="" style="width:44px; height:44px; border-radius:8px; object-fit:cover; border:1px solid #e2e8f0;">
+              <div>
+                <strong style="display:block; color:#0f172a;">{{ p.name }}</strong>
+                <span style="font-size:12px; color:#64748b;">{{ p.description | slice:0:45 }}...</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-blue">{{ p.sku }}</span></td>
+          <td>{{ p.category }}</td>
+          <td><strong>${{ p.price }}</strong></td>
+          <td>
+            <span class="badge" [ngClass]="p.stock > 5 ? 'badge-success' : 'badge-danger'">
+              {{ p.stock }} unid.
+            </span>
           </td>
           <td>
-            <button class="btn btn-warning" style="margin-right:5px;" (click)="editProduct(p)">Editar</button>
+            <button class="btn btn-warning" style="margin-right:6px;" (click)="editProduct(p)">Editar</button>
             <button class="btn btn-danger" (click)="deleteProduct(p._id)">Eliminar</button>
           </td>
         </tr>
@@ -106,30 +145,35 @@
 
   <!-- Tabla de Pedidos -->
   <div class="card">
-    <h3>Gestión de Ventas y Pedidos</h3>
+    <h3 style="margin:0 0 12px; font-size:18px;">Control de Ventas y Pedidos de Clientes</h3>
     <table>
       <thead>
         <tr>
-          <th>ID Pedido</th>
+          <th>Orden</th>
           <th>Cliente</th>
-          <th>Productos</th>
+          <th>Detalle de Compra</th>
           <th>Total</th>
-          <th>Estado</th>
+          <th>Estado del Pedido</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let o of orders">
-          <td>{{ o._id | slice:0:8 }}...</td>
-          <td>{{ o.user?.name }} ({{ o.user?.email }})</td>
+          <td><strong>#{{ o._id | slice:0:8 }}</strong></td>
           <td>
-            <div *ngFor="let item of o.items">{{ item.quantity }}x {{ item.name }}</div>
+            <strong style="display:block;">{{ o.user?.name }}</strong>
+            <span style="font-size:12px; color:#64748b;">{{ o.user?.email }}</span>
           </td>
-          <td><strong>${{ o.total }}</strong></td>
           <td>
-            <select [value]="o.status" (change)="changeStatus(o._id, $event)" style="width:140px; margin:0;">
-              <option value="pendiente">Pendiente</option>
-              <option value="completado">Completado</option>
-              <option value="cancelado">Cancelado</option>
+            <div *ngFor="let item of o.items" style="font-size:13px;">
+              • <strong>{{ item.quantity }}x</strong> {{ item.name }}
+            </div>
+          </td>
+          <td><strong style="color:#16a34a; font-size:15px;">${{ o.total }}</strong></td>
+          <td>
+            <select [value]="o.status" (change)="changeStatus(o._id, $event)" style="width:150px; margin:0; font-weight:600;">
+              <option value="pendiente">⏳ Pendiente</option>
+              <option value="completado">✅ Completado</option>
+              <option value="cancelado">❌ Cancelado</option>
             </select>
           </td>
         </tr>
