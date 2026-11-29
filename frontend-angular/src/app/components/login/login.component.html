@@ -1,52 +1,69 @@
-<div style="min-height:100vh; display:grid; grid-template-columns: 1.1fr 1fr; background:#fff;">
-  <!-- Panel Izquierdo Corporativo -->
-  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color:#fff; padding:60px; display:flex; flex-direction:column; justify-content:space-between;">
-    <div style="display:flex; align-items:center; gap:12px;">
-      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-        <rect width="40" height="40" rx="10" fill="#3b82f6"/>
-        <path d="M12 20L18 26L28 14" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <span style="font-size:22px; font-weight:700; letter-spacing:-0.5px;">NEXUS <span style="color:#60a5fa;">ERP</span></span>
+<div class="auth">
+  <aside class="auth-aside">
+    <div class="brand">
+      <app-logo [size]="42"></app-logo>
+      <div class="brand-name" style="font-size:22px;">NEXUS <span>ERP</span></div>
     </div>
 
     <div>
-      <span style="background:rgba(59,130,246,0.25); color:#93c5fd; padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600;">
-        SISTEMA DE GESTIÓN DE VENTAS E INVENTARIO
-      </span>
-      <h1 style="font-size:38px; line-height:1.2; margin:20px 0 16px;">Control total de tu inventario y operaciones en tiempo real.</h1>
-      <p style="color:#cbd5e1; font-size:16px; line-height:1.6; max-width:460px;">
-        Administra productos, monitorea existencias críticas y supervisa las órdenes de compra sincronizadas con MongoDB Atlas.
-      </p>
+      <h1>Ventas e inventario, en una sola vista.</h1>
+      <p>Controla existencias, registra productos y da seguimiento a cada pedido con datos que se actualizan al instante.</p>
+      <ul class="auth-points">
+        <li>
+          <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+          Alertas visuales cuando un producto está por agotarse
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+          Cambia el estado de los pedidos de tus clientes
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+          Montos en soles (S/) y acceso solo para administradores
+        </li>
+      </ul>
     </div>
 
-    <div style="font-size:13px; color:#94a3b8;">
-      Acceso exclusivo para personal autorizado • Autenticación protegida con JWT
-    </div>
-  </div>
+    <div class="auth-foot">Acceso exclusivo para personal autorizado · Sesión protegida con JWT</div>
+  </aside>
 
-  <!-- Panel Derecho Formulario -->
-  <div style="display:flex; align-items:center; justify-content:center; padding:40px; background:#f8fafc;">
-    <div class="card" style="width:100%; max-width:420px; padding:36px;">
-      <div style="margin-bottom:28px;">
-        <h2 style="margin:0 0 8px; font-size:24px; color:#0f172a;">Bienvenido de nuevo</h2>
-        <p style="margin:0; color:#64748b; font-size:14px;">Ingresa tus credenciales de administrador para continuar</p>
+  <main class="auth-main">
+    <div class="card auth-card">
+      <div class="auth-mobile-brand">
+        <app-logo [size]="34"></app-logo>
+        NEXUS ERP
       </div>
 
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-        <label>Correo Corporativo</label>
-        <input type="email" formControlName="email" placeholder="admin@inventario.com">
+      <h2>Bienvenido de nuevo</h2>
+      <p class="lead">Ingresa con tu cuenta de administrador para continuar.</p>
 
-        <label>Contraseña</label>
-        <input type="password" formControlName="password" placeholder="••••••••••••">
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+        <label class="field">
+          <span>Correo corporativo</span>
+          <input class="input" type="email" formControlName="email" autocomplete="username"
+                 placeholder="admin@inventario.com"
+                 [class.invalid]="email.touched && email.invalid">
+          <small class="hint" *ngIf="email.touched && email.invalid">Ingresa un correo válido.</small>
+        </label>
 
-        <div *ngIf="errorMsg" style="background:#fee2e2; color:#b91c1c; padding:10px 14px; border-radius:8px; font-size:13px; margin-bottom:14px;">
-          {{ errorMsg }}
+        <label class="field">
+          <span>Contraseña</span>
+          <input class="input" type="password" formControlName="password" autocomplete="current-password"
+                 placeholder="Tu contraseña"
+                 [class.invalid]="password.touched && password.invalid">
+          <small class="hint" *ngIf="password.touched && password.invalid">La contraseña es obligatoria.</small>
+        </label>
+
+        <div class="alert alert-error" style="margin:0;" role="alert" *ngIf="errorMsg">{{ errorMsg }}</div>
+        <div class="alert alert-info" style="margin:0;" *ngIf="loading">
+          Conectando con el servidor. La primera consulta puede tardar hasta un minuto.
         </div>
 
-        <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:15px;" [disabled]="loginForm.invalid">
-          Iniciar Sesión en Panel Admin →
+        <button type="submit" class="btn btn-primary btn-block" [disabled]="loading">
+          <span class="spinner" *ngIf="loading"></span>
+          {{ loading ? 'Ingresando...' : 'Ingresar al panel' }}
         </button>
       </form>
     </div>
-  </div>
+  </main>
 </div>

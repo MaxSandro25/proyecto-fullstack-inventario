@@ -1,183 +1,291 @@
-<!-- Navbar Superior -->
-<header style="background:#0f172a; color:#fff; padding:14px 32px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:50; box-shadow: 0 2px 10px rgba(0,0,0,0.15);">
-  <div style="display:flex; align-items:center; gap:12px;">
-    <svg width="34" height="34" viewBox="0 0 40 40" fill="none">
-      <rect width="40" height="40" rx="10" fill="#2563eb"/>
-      <path d="M12 20L18 26L28 14" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <div>
-      <span style="font-size:18px; font-weight:700; letter-spacing:-0.5px;">NEXUS <span style="color:#60a5fa;">ERP</span></span>
-      <span style="display:block; font-size:11px; color:#94a3b8;">Panel Administrativo • Ventas e Inventario</span>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <app-logo [size]="36"></app-logo>
+      <div>
+        <div class="brand-name">NEXUS <span>ERP</span></div>
+        <small class="brand-sub">Panel administrativo · Ventas e inventario</small>
+      </div>
     </div>
-  </div>
 
-  <div style="display:flex; align-items:center; gap:16px;">
-    <div style="text-align:right;">
-      <span style="display:block; font-size:13px; font-weight:600;">{{ adminName }}</span>
-      <span style="font-size:11px; color:#38bdf8;">Rol: Administrador</span>
+    <div class="user-box">
+      <div class="user-meta">
+        <strong>{{ adminName }}</strong>
+        <small>Administrador</small>
+      </div>
+      <div class="avatar" aria-hidden="true">{{ initial }}</div>
+      <button type="button" class="btn btn-onDark btn-sm" (click)="logout()">Cerrar sesión</button>
     </div>
-    <button class="btn btn-danger" (click)="logout()">Cerrar Sesión</button>
   </div>
 </header>
 
-<div class="container">
-  <!-- Tarjetas KPI -->
-  <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px; margin-bottom:24px;">
-    <div class="card" style="margin:0; display:flex; align-items:center; justify-content:space-between; border-left:4px solid #2563eb;">
-      <div>
-        <span style="font-size:13px; font-weight:600; color:#64748b;">USUARIOS REGISTRADOS</span>
-        <h2 style="margin:8px 0 0; font-size:32px; color:#0f172a;">{{ stats.usersCount }}</h2>
-      </div>
-      <div style="background:#dbeafe; color:#2563eb; width:50px; height:50px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px;">👥</div>
+<main class="container">
+  <div class="page-head">
+    <div>
+      <h1>Panel administrativo</h1>
+      <p>Datos sincronizados en tiempo real con la API.</p>
     </div>
-
-    <div class="card" style="margin:0; display:flex; align-items:center; justify-content:space-between; border-left:4px solid #16a34a;">
-      <div>
-        <span style="font-size:13px; font-weight:600; color:#64748b;">PRODUCTOS EN CATÁLOGO</span>
-        <h2 style="margin:8px 0 0; font-size:32px; color:#0f172a;">{{ stats.productsCount }}</h2>
-      </div>
-      <div style="background:#dcfce7; color:#16a34a; width:50px; height:50px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px;">📦</div>
-    </div>
-
-    <div class="card" style="margin:0; display:flex; align-items:center; justify-content:space-between; border-left:4px solid #f59e0b;">
-      <div>
-        <span style="font-size:13px; font-weight:600; color:#64748b;">PEDIDOS PROCESADOS</span>
-        <h2 style="margin:8px 0 0; font-size:32px; color:#0f172a;">{{ stats.ordersCount }}</h2>
-      </div>
-      <div style="background:#fef3c7; color:#d97706; width:50px; height:50px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px;">🛒</div>
-    </div>
+    <button type="button" class="btn btn-outline" (click)="loadAll()" [disabled]="isLoading">
+      <span class="spinner" *ngIf="isLoading"></span>
+      {{ isLoading ? 'Actualizando...' : 'Actualizar datos' }}
+    </button>
   </div>
 
-  <!-- Formulario Reactivo CRUD Productos -->
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:14px; margin-bottom:20px;">
-      <h3 style="margin:0; font-size:18px;">{{ editingId ? '✏️ Editar Producto Existente' : '➕ Registrar Nuevo Producto en Inventario' }}</h3>
-      <span class="badge badge-blue">Reactive Forms + MongoDB</span>
+  <div class="alert alert-error" role="alert" *ngIf="errorMsg">
+    <span>{{ errorMsg }}</span>
+    <button type="button" class="btn btn-outline btn-sm" (click)="loadAll()">Reintentar</button>
+  </div>
+  <div class="alert alert-info" *ngIf="slow && isLoading">
+    El servidor está despertando. La primera respuesta puede tardar hasta un minuto.
+  </div>
+
+  <!-- KPIs -->
+  <section class="kpi-grid" aria-label="Indicadores">
+    <article class="kpi">
+      <div>
+        <div class="kpi-label">Usuarios registrados</div>
+        <div class="kpi-value">
+          <span class="skeleton" *ngIf="loadingStats && !stats"></span>
+          <ng-container *ngIf="stats">{{ stats.usersCount }}</ng-container>
+        </div>
+      </div>
+      <div class="kpi-icon tone-blue">
+        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+    </article>
+
+    <article class="kpi">
+      <div>
+        <div class="kpi-label">Productos en catálogo</div>
+        <div class="kpi-value">
+          <span class="skeleton" *ngIf="loadingStats && !stats"></span>
+          <ng-container *ngIf="stats">{{ stats.productsCount }}</ng-container>
+        </div>
+        <div class="kpi-note" *ngIf="!loadingProducts">{{ lowStockCount }} con stock bajo</div>
+      </div>
+      <div class="kpi-icon tone-green">
+        <svg viewBox="0 0 24 24"><path d="M16.5 9.4 7.5 4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>
+      </div>
+    </article>
+
+    <article class="kpi">
+      <div>
+        <div class="kpi-label">Pedidos procesados</div>
+        <div class="kpi-value">
+          <span class="skeleton" *ngIf="loadingStats && !stats"></span>
+          <ng-container *ngIf="stats">{{ stats.ordersCount }}</ng-container>
+        </div>
+      </div>
+      <div class="kpi-icon tone-amber">
+        <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      </div>
+    </article>
+
+    <article class="kpi">
+      <div>
+        <div class="kpi-label">Ventas completadas</div>
+        <div class="kpi-value">
+          <span class="skeleton" *ngIf="loadingOrders && orders.length === 0"></span>
+          <ng-container *ngIf="!loadingOrders || orders.length > 0">{{ completedRevenue | currency:'PEN':'S/ ':'1.2-2' }}</ng-container>
+        </div>
+      </div>
+      <div class="kpi-icon tone-slate">
+        <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+      </div>
+    </article>
+  </section>
+
+  <!-- Pestañas -->
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab" role="tab" [class.active]="tab === 'inventario'" [attr.aria-selected]="tab === 'inventario'" (click)="setTab('inventario')">
+      Inventario <span class="count">{{ products.length }}</span>
+    </button>
+    <button type="button" class="tab" role="tab" [class.active]="tab === 'pedidos'" [attr.aria-selected]="tab === 'pedidos'" (click)="setTab('pedidos')">
+      Pedidos <span class="count">{{ orders.length }}</span>
+    </button>
+  </div>
+
+  <!-- INVENTARIO -->
+  <div class="stack" *ngIf="tab === 'inventario'">
+    <section class="card" *ngIf="showForm">
+      <div class="card-head">
+        <div>
+          <h2>{{ editingId ? 'Editar producto' : 'Registrar nuevo producto' }}</h2>
+          <small>Los cambios se guardan en la base de datos al instante.</small>
+        </div>
+      </div>
+      <form class="card-pad form-grid" [formGroup]="productForm" (ngSubmit)="saveProduct()" novalidate>
+        <label class="field">
+          <span>Código SKU *</span>
+          <input class="input" type="text" formControlName="sku" placeholder="LAP-LEN-01"
+                 [class.invalid]="productForm.controls['sku'].touched && productForm.controls['sku'].invalid">
+        </label>
+        <label class="field">
+          <span>Nombre del producto *</span>
+          <input class="input" type="text" formControlName="name" placeholder="Laptop Lenovo ThinkPad X1"
+                 [class.invalid]="productForm.controls['name'].touched && productForm.controls['name'].invalid">
+        </label>
+        <label class="field">
+          <span>Categoría *</span>
+          <select class="input" formControlName="category">
+            <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Precio unitario (S/) *</span>
+          <input class="input" type="number" min="1" step="0.01" formControlName="price"
+                 [class.invalid]="productForm.controls['price'].touched && productForm.controls['price'].invalid">
+          <small class="hint" *ngIf="productForm.controls['price'].touched && productForm.controls['price'].invalid">El precio debe ser mayor que 0.</small>
+        </label>
+        <label class="field">
+          <span>Stock disponible *</span>
+          <input class="input" type="number" min="0" step="1" formControlName="stock"
+                 [class.invalid]="productForm.controls['stock'].touched && productForm.controls['stock'].invalid">
+        </label>
+        <label class="field">
+          <span>URL de la imagen</span>
+          <input class="input" type="text" formControlName="imageUrl" placeholder="https://...">
+        </label>
+        <label class="field span-3">
+          <span>Descripción técnica *</span>
+          <input class="input" type="text" formControlName="description"
+                 placeholder="Procesador, memoria RAM, almacenamiento y características clave"
+                 [class.invalid]="productForm.controls['description'].touched && productForm.controls['description'].invalid">
+        </label>
+        <div class="span-3 form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving">
+            <span class="spinner" *ngIf="saving"></span>
+            {{ saving ? 'Guardando...' : (editingId ? 'Guardar cambios' : 'Registrar producto') }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="cancelForm()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <div class="search">
+          <input class="input" type="text" [formControl]="searchCtrl" placeholder="Buscar por nombre de producto..."
+                 (keyup.enter)="onSearch()" aria-label="Buscar productos">
+          <button type="button" class="btn btn-primary" (click)="onSearch()">🔍 Buscar</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" *ngIf="searchTerm" (click)="clearSearch()">Limpiar búsqueda</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-primary" (click)="openNew()" *ngIf="!showForm">+ Nuevo producto</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>SKU</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Existencias</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngIf="loadingProducts && products.length === 0">
+              <tr class="skeleton-row" *ngFor="let n of skeletonRows">
+                <td colspan="6"><span class="skeleton"></span></td>
+              </tr>
+            </ng-container>
+
+            <tr *ngFor="let p of products; trackBy: trackById">
+              <td>
+                <div class="prod-cell">
+                  <img class="thumb" [src]="p.imageUrl || ''" alt="" loading="lazy" (error)="onImgError($event)">
+                  <div>
+                    <span class="prod-name">{{ p.name }}</span>
+                    <span class="prod-desc">{{ p.description }}</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge badge-blue badge-plain">{{ p.sku }}</span></td>
+              <td>{{ p.category }}</td>
+              <td class="num">{{ p.price | currency:'PEN':'S/ ':'1.2-2' }}</td>
+              <td>
+                <span class="badge" [ngClass]="stockClass(p.stock)">{{ stockLabel(p.stock) }}</span>
+                <span class="sub">{{ p.stock }} unid.</span>
+              </td>
+              <td>
+                <div class="cell-actions">
+                  <button type="button" class="btn btn-warning btn-sm" (click)="editProduct(p)">Editar</button>
+                  <button type="button" class="btn btn-danger btn-sm" (click)="deleteProduct(p._id)">Eliminar</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty" *ngIf="!loadingProducts && products.length === 0">
+        <strong>{{ searchTerm ? 'Sin resultados para tu búsqueda' : 'Aún no hay productos registrados' }}</strong>
+        {{ searchTerm ? 'Prueba con otro nombre o limpia la búsqueda.' : 'Usa "Nuevo producto" para agregar el primero.' }}
+      </div>
+    </section>
+  </div>
+
+  <!-- PEDIDOS -->
+  <section class="card" *ngIf="tab === 'pedidos'">
+    <div class="card-head">
+      <div>
+        <h2>Ventas y pedidos de clientes</h2>
+        <small>Cambia el estado de un pedido y se actualiza para el cliente.</small>
+      </div>
     </div>
 
-    <form [formGroup]="productForm" (ngSubmit)="saveProduct()" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:16px;">
-      <div>
-        <label>Código SKU *</label>
-        <input type="text" formControlName="sku" placeholder="EJ: LAP-LEN-01">
-      </div>
-      <div>
-        <label>Nombre del Producto *</label>
-        <input type="text" formControlName="name" placeholder="Laptop Lenovo ThinkPad X1">
-      </div>
-      <div>
-        <label>Categoría *</label>
-        <select formControlName="category">
-          <option value="Laptops">Laptops</option>
-          <option value="Periféricos">Periféricos</option>
-          <option value="Monitores">Monitores</option>
-          <option value="Audio">Audio</option>
-        </select>
-      </div>
-      <div>
-        <label>Precio Unitario (S/) *</label>
-        <input type="number" formControlName="price">
-      </div>
-      <div>
-        <label>Stock Disponible *</label>
-        <input type="number" formControlName="stock">
-      </div>
-      <div>
-        <label>URL de Imagen (Unsplash)</label>
-        <input type="text" formControlName="imageUrl">
-      </div>
-      <div style="grid-column: span 3;">
-        <label>Descripción Técnica *</label>
-        <input type="text" formControlName="description" placeholder="Procesador, memoria RAM, almacenamiento y características clave">
-      </div>
-      <div style="grid-column: span 3; display:flex; gap:12px;">
-        <button type="submit" class="btn btn-primary" [disabled]="productForm.invalid">
-          {{ editingId ? 'Guardar Cambios' : 'Registrar Producto' }}
-        </button>
-        <button type="button" class="btn btn-secondary" *ngIf="editingId" (click)="resetForm()">Cancelar Edición</button>
-      </div>
-    </form>
-  </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Orden</th>
+            <th>Cliente</th>
+            <th>Detalle de compra</th>
+            <th>Total</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngIf="loadingOrders && orders.length === 0">
+            <tr class="skeleton-row" *ngFor="let n of skeletonRows">
+              <td colspan="5"><span class="skeleton"></span></td>
+            </tr>
+          </ng-container>
 
-  <!-- Tabla de Inventario -->
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="margin:0; font-size:18px;">Inventario Actual en Tiempo Real</h3>
-      <input type="text" placeholder="🔍 Buscar por nombre de producto..." (input)="onSearch($event)" style="width:300px; margin:0;">
+          <tr *ngFor="let o of orders; trackBy: trackById">
+            <td>
+              <strong class="num">#{{ o._id.slice(0, 8) }}</strong>
+              <span class="sub" *ngIf="o.createdAt">{{ o.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </td>
+            <td>
+              <strong class="prod-name">{{ o.user?.name || 'Cliente' }}</strong>
+              <span class="sub">{{ o.user?.email }}</span>
+            </td>
+            <td>
+              <ul class="order-items">
+                <li *ngFor="let item of o.items"><strong>{{ item.quantity }}×</strong> {{ item.name }}</li>
+              </ul>
+            </td>
+            <td class="num">{{ o.total | currency:'PEN':'S/ ':'1.2-2' }}</td>
+            <td>
+              <span class="badge" [ngClass]="statusClass(o.status)" style="margin-bottom:6px;">{{ statusLabel(o.status) }}</span>
+              <select class="input select-status" (change)="changeStatus(o._id, $event)" aria-label="Cambiar estado del pedido">
+                <option value="pendiente" [selected]="statusLabel(o.status) === 'Pendiente'">Pendiente</option>
+                <option value="completado" [selected]="statusLabel(o.status) === 'Completado'">Completado</option>
+                <option value="cancelado" [selected]="statusLabel(o.status) === 'Cancelado'">Cancelado</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Producto</th>
-          <th>SKU</th>
-          <th>Categoría</th>
-          <th>Precio</th>
-          <th>Existencias</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let p of products">
-          <td>
-            <div style="display:flex; align-items:center; gap:12px;">
-              <img [src]="p.imageUrl" alt="" style="width:44px; height:44px; border-radius:8px; object-fit:cover; border:1px solid #e2e8f0;">
-              <div>
-                <strong style="display:block; color:#0f172a;">{{ p.name }}</strong>
-                <span style="font-size:12px; color:#64748b;">{{ p.description | slice:0:45 }}...</span>
-              </div>
-            </div>
-          </td>
-          <td><span class="badge badge-blue">{{ p.sku }}</span></td>
-          <td>{{ p.category }}</td>
-          <td><strong>S/ {{ p.price }}</strong></td>
-          <td>
-            <span class="badge" [ngClass]="p.stock > 5 ? 'badge-success' : 'badge-danger'">
-              {{ p.stock }} unid.
-            </span>
-          </td>
-          <td>
-            <button class="btn btn-warning" style="margin-right:6px;" (click)="editProduct(p)">Editar</button>
-            <button class="btn btn-danger" (click)="deleteProduct(p._id)">Eliminar</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
 
-  <!-- Tabla de Pedidos -->
-  <div class="card">
-    <h3 style="margin:0 0 12px; font-size:18px;">Control de Ventas y Pedidos de Clientes</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Orden</th>
-          <th>Cliente</th>
-          <th>Detalle de Compra</th>
-          <th>Total</th>
-          <th>Estado del Pedido</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let o of orders">
-          <td><strong>#{{ o._id | slice:0:8 }}</strong></td>
-          <td>
-            <strong style="display:block;">{{ o.user?.name }}</strong>
-            <span style="font-size:12px; color:#64748b;">{{ o.user?.email }}</span>
-          </td>
-          <td>
-            <div *ngFor="let item of o.items" style="font-size:13px;">
-              • <strong>{{ item.quantity }}x</strong> {{ item.name }}
-            </div>
-          </td>
-          <td><strong style="color:#16a34a; font-size:15px;">S/ {{ o.total }}</strong></td>
-          <td>
-            <select [value]="o.status" (change)="changeStatus(o._id, $event)" style="width:150px; margin:0; font-weight:600;">
-              <option value="pendiente">⏳ Pendiente</option>
-              <option value="completado">✅ Completado</option>
-              <option value="cancelado">❌ Cancelado</option>
-            </select>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</div>
+    <div class="empty" *ngIf="!loadingOrders && orders.length === 0">
+      <strong>Todavía no hay pedidos</strong>
+      Cuando un cliente compre desde la tienda, aparecerá aquí.
+    </div>
+  </section>
+</main>

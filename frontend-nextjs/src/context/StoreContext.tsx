@@ -1,19 +1,27 @@
 'use client';
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import type { Product, User } from '@/lib/api';
 
-interface CartItem {
-  product: any;
+export interface CartItem {
+  product: Product;
   quantity: number;
 }
 
 interface StoreContextType {
-  user: any;
+  user: User | null;
   token: string | null;
+  /** true cuando ya se leyó la sesión guardada (evita parpadeos de "sin sesión"). */
+  ready: boolean;
   cart: CartItem[];
-  loginUser: (userData: any, authToken: string) => void;
+  cartCount: number;
+  cartOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
+  loginUser: (userData: User, authToken: string) => void;
   logoutUser: () => void;
-  addToCart: (product: any) => void;
+  addToCart: (product: Product) => void;
   removeFromCart: (productId: string) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
   totalAmount: number;
 }
@@ -21,20 +29,29 @@ interface StoreContextType {
 const StoreContext = createContext<StoreContextType>({} as StoreContextType);
 
 export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem('client_token');
-    const savedUser = localStorage.getItem('client_user');
-    if (savedToken && savedUser) {
-      setToken(savedToken);
-      setUser(JSON.parse(savedUser));
+    try {
+      const savedToken = localStorage.getItem('client_token');
+      const savedUser = localStorage.getItem('client_user');
+      if (savedToken && savedUser) {
+        setToken(savedToken);
+        setUser(JSON.parse(savedUser) as User);
+      }
+    } catch {
+      localStorage.removeItem('client_token');
+      localStorage.removeItem('client_user');
+    } finally {
+      setReady(true);
     }
   }, []);
 
-  const loginUser = (userData: any, authToken: string) => {
+  const loginUser = (userData: User, authToken: string) => {
     setUser(userData);
     setToken(authToken);
     localStorage.setItem('client_token', authToken);
@@ -45,11 +62,12 @@ export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(null);
     setToken(null);
     setCart([]);
+    setCartOpen(false);
     localStorage.removeItem('client_token');
     localStorage.removeItem('client_user');
   };
 
-  const addToCart = (product: any) => {
+  const addToCart = (product: Product) => {
     setCart((prev) => {
       const existing = prev.find((i) => i.product._id === product._id);
       if (existing) {
@@ -58,6 +76,7 @@ export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
           i.product._id === product._id ? { ...i, quantity: i.quantity + 1 } : i
         );
       }
+      if (product.stock <= 0) return prev;
       return [...prev, { product, quantity: 1 }];
     });
   };
@@ -66,13 +85,43 @@ export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
     setCart((prev) => prev.filter((i) => i.product._id !== productId));
   };
 
+  const updateQuantity = (productId: string, quantity: number) => {
+    setCart((prev) =>
+      prev
+        .map((i) =>
+          i.product._id === productId
+            ? { ...i, quantity: Math.min(quantity, i.product.stock) }
+            : i
+        )
+        .filter((i) => i.quantity > 0)
+    );
+  };
+
   const clearCart = () => setCart([]);
 
-  const totalAmount = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+  const totalAmount =
+    Math.round(cart.reduce((acc, item) => acc + Number(item.product.price) * item.quantity, 0) * 100) / 100;
+  const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
     <StoreContext.Provider
-      value={{ user, token, cart, loginUser, logoutUser, addToCart, removeFromCart, clearCart, totalAmount }}
+      value={{
+        user,
+        token,
+        ready,
+        cart,
+        cartCount,
+        cartOpen,
+        openCart: () => setCartOpen(true),
+        closeCart: () => setCartOpen(false),
+        loginUser,
+        logoutUser,
+        addToCart,
+        removeFromCart,
+        updateQuantity,
+        clearCart,
+        totalAmount,
+      }}
     >
       {children}
     </StoreContext.Provider>

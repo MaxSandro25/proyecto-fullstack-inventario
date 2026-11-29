@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 
@@ -10,6 +11,7 @@ import { ApiService } from '../../services/api.service';
 export class LoginComponent {
   loginForm: FormGroup;
   errorMsg = '';
+  loading = false;
 
   constructor(private fb: FormBuilder, private api: ApiService, private router: Router) {
     this.loginForm = this.fb.group({
@@ -18,12 +20,27 @@ export class LoginComponent {
     });
   }
 
-  onSubmit() {
-    if (this.loginForm.invalid) return;
-    this.api.login(this.loginForm.value).subscribe({
+  get email(): AbstractControl {
+    return this.loginForm.controls['email'];
+  }
+
+  get password(): AbstractControl {
+    return this.loginForm.controls['password'];
+  }
+
+  onSubmit(): void {
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
+    this.errorMsg = '';
+    this.loading = true;
+
+    this.api.login(this.loginForm.getRawValue()).subscribe({
       next: (res) => {
+        this.loading = false;
         if (res.user.role !== 'admin') {
-          this.errorMsg = 'Acceso denegado: Solo administradores pueden ingresar.';
+          this.errorMsg = 'Acceso denegado: solo los administradores pueden ingresar.';
           return;
         }
         localStorage.setItem('admin_token', res.token);
@@ -31,8 +48,13 @@ export class LoginComponent {
         localStorage.setItem('admin_name', res.user.name);
         this.router.navigate(['/dashboard']);
       },
-      error: (err) => {
-        this.errorMsg = err.error?.message || 'Error al iniciar sesión';
+      error: (err: HttpErrorResponse) => {
+        this.loading = false;
+        if (err.status === 0) {
+          this.errorMsg = 'No se pudo conectar con el servidor. Si acaba de iniciar, espera unos segundos e inténtalo de nuevo.';
+        } else {
+          this.errorMsg = err.error?.message || 'Credenciales incorrectas. Revisa tu correo y contraseña.';
+        }
       }
     });
   }

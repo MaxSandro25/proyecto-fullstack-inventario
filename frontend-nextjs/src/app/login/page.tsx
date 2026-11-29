@@ -1,10 +1,18 @@
 'use client';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useStore } from '@/context/StoreContext';
+import { LogoMark, Wordmark } from '@/components/Logo';
+import { apiFetch, type User } from '@/lib/api';
 
-const API_URL = 'https://proyecto-fullstack-inventario.onrender.com/api';
+interface AuthResponse {
+  token: string;
+  user: User;
+}
+
+const inputCls =
+  'mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-600/15';
 
 export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false);
@@ -12,147 +20,183 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [loading, setLoading] = useState(false);
   const { loginUser } = useStore();
   const router = useRouter();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const switchMode = () => {
+    setIsRegister((v) => !v);
+    setError('');
+    setNotice('');
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
+    setNotice('');
+    setLoading(true);
 
-    const endpoint = isRegister ? '/auth/register' : '/auth/login';
-    const body = isRegister ? { name, email, password, role: 'cliente' } : { email, password };
-
-    const res = await fetch(`${API_URL}${endpoint}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.message || 'Ocurrió un error');
-      return;
-    }
-
-    if (isRegister) {
-      alert('¡Cuenta creada con éxito! Ahora inicia sesión.');
-      setIsRegister(false);
-    } else {
-      loginUser(data.user, data.token);
-      router.push('/');
+    try {
+      if (isRegister) {
+        await apiFetch('/auth/register', {
+          method: 'POST',
+          body: { name, email, password, role: 'cliente' },
+        });
+        setIsRegister(false);
+        setPassword('');
+        setNotice('Cuenta creada con éxito. Ahora inicia sesión con tu correo y contraseña.');
+      } else {
+        const data = await apiFetch<AuthResponse>('/auth/login', {
+          method: 'POST',
+          body: { email, password },
+        });
+        loginUser(data.user, data.token);
+        router.push('/');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Ocurrió un error inesperado.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white">
-      {/* Banner Izquierdo */}
-      <div className="hidden lg:flex flex-col justify-between bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white p-14">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center font-black text-xl shadow-lg">
-            N
-          </div>
-          <span className="text-2xl font-bold tracking-tight">
-            NEXUS <span className="text-blue-400">STORE</span>
-          </span>
+    <div className="grid min-h-screen grid-cols-1 bg-slate-50 lg:grid-cols-2">
+      {/* Panel de marca */}
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-slate-900 p-14 text-white lg:flex">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(148,163,184,0.16) 1px, transparent 1px)',
+            backgroundSize: '22px 22px',
+            maskImage: 'linear-gradient(135deg, transparent 10%, #000 90%)',
+            WebkitMaskImage: 'linear-gradient(135deg, transparent 10%, #000 90%)',
+          }}
+        />
+        <div className="relative flex items-center gap-3">
+          <LogoMark size={42} />
+          <Wordmark className="text-2xl" />
         </div>
 
-        <div>
-          <span className="bg-blue-500/20 text-blue-300 text-xs font-semibold px-3 py-1.5 rounded-full">
-            PORTAL OFICIAL DE CLIENTES
-          </span>
-          <h1 className="text-4xl font-bold mt-5 leading-tight">
-            Tecnología empresarial y equipamiento al instante.
+        <div className="relative">
+          <h1 className="max-w-lg text-4xl font-extrabold leading-tight tracking-tight">
+            Compra tecnología con el stock siempre actualizado.
           </h1>
-          <p className="text-slate-300 mt-4 text-base max-w-md leading-relaxed">
-            Consulta disponibilidad en tiempo real, arma tu orden de compra y haz seguimiento de tus pedidos desde cualquier lugar.
+          <p className="mt-4 max-w-md text-base leading-relaxed text-slate-300">
+            Arma tu carrito, confirma tu pedido en soles y sigue su estado desde tu cuenta.
           </p>
+          <ul className="mt-7 space-y-3 text-sm text-slate-200">
+            {['Disponibilidad de cada producto en tiempo real', 'Carrito lateral que te acompaña en toda la tienda', 'Historial de pedidos con su estado'].map((t) => (
+              <li key={t} className="flex items-start gap-2.5">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                {t}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <p className="text-xs text-slate-400">
-          © 2026 Nexus Store • Plataforma Conectada a MongoDB Atlas
-        </p>
-      </div>
+        <p className="relative text-xs text-slate-400">© 2026 NEXUS STORE</p>
+      </aside>
 
-      {/* Formulario Derecho */}
-      <div className="flex items-center justify-center p-6 bg-slate-50">
-        <div className="bg-white p-8 sm:p-10 rounded-2xl shadow-lg border border-slate-100 w-full max-w-md">
-          <div className="flex items-center gap-2 mb-6 lg:hidden">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">N</div>
-            <span className="font-bold text-lg">NEXUS STORE</span>
+      {/* Formulario */}
+      <main className="flex items-center justify-center p-5 sm:p-8">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-lg shadow-slate-900/5 sm:p-9">
+          <div className="mb-6 flex items-center gap-2.5 lg:hidden">
+            <LogoMark size={34} />
+            <span className="text-lg font-extrabold text-slate-900">NEXUS STORE</span>
           </div>
 
-          <h2 className="text-2xl font-bold text-slate-900">
-            {isRegister ? 'Crear Cuenta Nueva' : 'Iniciar Sesión'}
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+            {isRegister ? 'Crea tu cuenta' : 'Inicia sesión'}
           </h2>
-          <p className="text-sm text-slate-500 mt-1 mb-6">
-            {isRegister ? 'Regístrate para realizar pedidos en línea' : 'Accede a tu cuenta para gestionar tus compras'}
+          <p className="mb-6 mt-1 text-sm text-slate-500">
+            {isRegister ? 'Regístrate para hacer pedidos en línea.' : 'Accede para confirmar compras y ver tus pedidos.'}
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {isRegister && (
-              <div>
-                <label className="block text-sm font-semibold text-slate-700">Nombre Completo</label>
+              <label className="block text-sm font-bold text-slate-700">
+                Nombre completo
                 <input
                   type="text"
                   required
-                  placeholder="Ej: Carlos Mendoza"
+                  autoComplete="name"
+                  placeholder="Carlos Mendoza"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={inputCls}
                 />
-              </div>
+              </label>
             )}
-            <div>
-              <label className="block text-sm font-semibold text-slate-700">Correo Electrónico</label>
+            <label className="block text-sm font-bold text-slate-700">
+              Correo electrónico
               <input
                 type="email"
                 required
+                autoComplete="email"
                 placeholder="cliente@correo.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className={inputCls}
               />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-700">Contraseña</label>
+            </label>
+            <label className="block text-sm font-bold text-slate-700">
+              Contraseña
               <input
                 type="password"
                 required
-                placeholder="••••••••"
+                autoComplete={isRegister ? 'new-password' : 'current-password'}
+                placeholder="Tu contraseña"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className={inputCls}
               />
-            </div>
+            </label>
 
+            {notice && (
+              <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+                {notice}
+              </div>
+            )}
             {error && (
-              <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg border border-red-200">
+              <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                 {error}
+              </div>
+            )}
+            {loading && (
+              <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs text-blue-800">
+                Conectando con el servidor. La primera consulta puede tardar hasta un minuto.
               </div>
             )}
 
             <button
               type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg shadow-sm transition"
+              disabled={loading}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isRegister ? 'Registrarme Ahora' : 'Ingresar a la Tienda →'}
+              {loading && <span className="size-4 animate-spin rounded-full border-2 border-white border-r-transparent" />}
+              {loading ? 'Procesando...' : isRegister ? 'Crear cuenta' : 'Ingresar a la tienda'}
             </button>
           </form>
 
-          <p className="text-center text-sm text-slate-600 mt-6">
-            {isRegister ? '¿Ya tienes una cuenta?' : '¿Aún no tienes cuenta?'}{' '}
-            <button onClick={() => setIsRegister(!isRegister)} className="text-blue-600 font-semibold hover:underline">
+          <p className="mt-6 text-center text-sm text-slate-600">
+            {isRegister ? '¿Ya tienes cuenta?' : '¿Aún no tienes cuenta?'}{' '}
+            <button type="button" onClick={switchMode} className="font-bold text-blue-600 hover:underline">
               {isRegister ? 'Inicia sesión' : 'Regístrate gratis'}
             </button>
           </p>
 
-          <div className="text-center mt-4 pt-4 border-t border-slate-100">
-            <Link href="/" className="text-xs font-medium text-slate-500 hover:text-blue-600">
-              ← Volver al catálogo de productos
+          <div className="mt-4 border-t border-slate-100 pt-4 text-center">
+            <Link href="/" className="text-xs font-semibold text-slate-500 transition hover:text-blue-600">
+              ← Volver al catálogo
             </Link>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
