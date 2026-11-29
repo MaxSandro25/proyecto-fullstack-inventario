@@ -65,8 +65,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4 sm:p-6">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
         <div className="mb-6 text-center">
-          <div className="mb-3 inline-flex items-center gap-2.5">
-            <LogoMark size={34} />
+          <div className="mb-3 inline-flex items-center gap-2.5">            
             <span className="text-xl font-extrabold text-slate-900">
               TIENDA
             </span>

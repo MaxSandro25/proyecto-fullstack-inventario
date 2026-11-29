@@ -3,7 +3,7 @@ import './globals.css';
 import { StoreProvider } from '@/context/StoreContext';
 
 export const metadata: Metadata = {
-  title: 'NEXUS STORE | Catálogo y pedidos en línea',
+  title: 'TIENDA | Catalogo tecnologico.',
   description: 'Tienda de tecnología con stock en tiempo real, carrito de compras y seguimiento de pedidos.',
 };
 
