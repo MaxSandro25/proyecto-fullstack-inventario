@@ -1,0 +1,139 @@
+<div style="background:#1e293b; color:#fff; padding:15px 30px; display:flex; justify-content:space-between; align-items:center;">
+  <h2 style="margin:0;">Gestión de Ventas e Inventario | Admin</h2>
+  <div>
+    <span style="margin-right:15px;">Hola, {{ adminName }}</span>
+    <button class="btn btn-danger" (click)="logout()">Cerrar Sesión</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Tarjetas de Resumen -->
+  <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px; margin-bottom:20px;">
+    <div class="card" style="text-align:center;">
+      <h4 style="margin:0; color:#64748b;">Usuarios Registrados</h4>
+      <h1 style="margin:10px 0 0; color:#2563eb;">{{ stats.usersCount }}</h1>
+    </div>
+    <div class="card" style="text-align:center;">
+      <h4 style="margin:0; color:#64748b;">Productos en Inventario</h4>
+      <h1 style="margin:10px 0 0; color:#16a34a;">{{ stats.productsCount }}</h1>
+    </div>
+    <div class="card" style="text-align:center;">
+      <h4 style="margin:0; color:#64748b;">Pedidos / Ventas</h4>
+      <h1 style="margin:10px 0 0; color:#f59e0b;">{{ stats.ordersCount }}</h1>
+    </div>
+  </div>
+
+  <!-- Formulario Reactivo CRUD Productos -->
+  <div class="card">
+    <h3>{{ editingId ? 'Editar Producto' : 'Registrar Nuevo Producto' }}</h3>
+    <form [formGroup]="productForm" (ngSubmit)="saveProduct()" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:15px;">
+      <div>
+        <label>Código SKU</label>
+        <input type="text" formControlName="sku" placeholder="EJ: LAP-001">
+      </div>
+      <div>
+        <label>Nombre del Producto</label>
+        <input type="text" formControlName="name" placeholder="Laptop Lenovo ThinkPad">
+      </div>
+      <div>
+        <label>Categoría</label>
+        <select formControlName="category">
+          <option value="Laptops">Laptops</option>
+          <option value="Periféricos">Periféricos</option>
+          <option value="Monitores">Monitores</option>
+          <option value="Audio">Audio</option>
+        </select>
+      </div>
+      <div>
+        <label>Precio ($)</label>
+        <input type="number" formControlName="price">
+      </div>
+      <div>
+        <label>Stock Disponible</label>
+        <input type="number" formControlName="stock">
+      </div>
+      <div>
+        <label>URL de Imagen</label>
+        <input type="text" formControlName="imageUrl">
+      </div>
+      <div style="grid-column: span 3;">
+        <label>Descripción</label>
+        <input type="text" formControlName="description" placeholder="Especificaciones breves del producto">
+      </div>
+      <div style="grid-column: span 3; display:flex; gap:10px;">
+        <button type="submit" class="btn btn-primary" [disabled]="productForm.invalid">
+          {{ editingId ? 'Actualizar Producto' : 'Guardar Producto' }}
+        </button>
+        <button type="button" class="btn btn-secondary" *ngIf="editingId" (click)="resetForm()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tabla de Inventario -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>Inventario Actual</h3>
+      <input type="text" placeholder="Buscar producto por nombre..." (input)="onSearch($event)" style="width:280px;">
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Producto</th>
+          <th>Categoría</th>
+          <th>Precio</th>
+          <th>Stock</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of products">
+          <td><strong>{{ p.sku }}</strong></td>
+          <td>{{ p.name }}</td>
+          <td>{{ p.category }}</td>
+          <td>${{ p.price }}</td>
+          <td>
+            <span [style.color]="p.stock > 5 ? '#16a34a' : '#dc2626'"><strong>{{ p.stock }} unid.</strong></span>
+          </td>
+          <td>
+            <button class="btn btn-warning" style="margin-right:5px;" (click)="editProduct(p)">Editar</button>
+            <button class="btn btn-danger" (click)="deleteProduct(p._id)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Tabla de Pedidos -->
+  <div class="card">
+    <h3>Gestión de Ventas y Pedidos</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>ID Pedido</th>
+          <th>Cliente</th>
+          <th>Productos</th>
+          <th>Total</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let o of orders">
+          <td>{{ o._id | slice:0:8 }}...</td>
+          <td>{{ o.user?.name }} ({{ o.user?.email }})</td>
+          <td>
+            <div *ngFor="let item of o.items">{{ item.quantity }}x {{ item.name }}</div>
+          </td>
+          <td><strong>${{ o.total }}</strong></td>
+          <td>
+            <select [value]="o.status" (change)="changeStatus(o._id, $event)" style="width:140px; margin:0;">
+              <option value="pendiente">Pendiente</option>
+              <option value="completado">Completado</option>
+              <option value="cancelado">Cancelado</option>
+            </select>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

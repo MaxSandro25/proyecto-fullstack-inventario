@@ -1,0 +1,17 @@
+<div style="display:flex; justify-content:center; align-items:center; height:100vh;">
+  <div class="card" style="width: 380px;">
+    <h2 style="text-align:center; margin-bottom:20px;">Panel Administrativo</h2>
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <label>Correo Electrónico</label>
+      <input type="email" formControlName="email" placeholder="admin@inventario.com">
+
+      <label>Contraseña</label>
+      <input type="password" formControlName="password" placeholder="********">
+
+      <p *ngIf="errorMsg" style="color:#dc2626; font-size:14px;">{{ errorMsg }}</p>
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;" [disabled]="loginForm.invalid">
+        Ingresar al Sistema
+      </button>
+    </form>
+  </div>
+</div>
