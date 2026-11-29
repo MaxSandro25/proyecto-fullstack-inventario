@@ -1,69 +1,40 @@
-<div class="auth">
-  <aside class="auth-aside">
-    <div class="brand">
-      <app-logo [size]="42"></app-logo>
-      <div class="brand-name" style="font-size:22px;">NEXUS <span>ERP</span></div>
+<div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:var(--bg, #f1f5f9);">
+  <div class="card auth-card" style="width:100%; max-width:420px; margin:0;">
+    <div style="text-align:center; margin-bottom:22px;">
+      <div style="display:inline-flex; align-items:center; gap:10px; margin-bottom:10px;">
+        <app-logo [size]="36"></app-logo>
+        <div class="brand-name" style="font-size:20px; color:#0f172a;">NEXUS <span>ERP</span></div>
+      </div>
+      <h2 style="margin:0 0 6px;">Panel Administrativo</h2>
+      <p class="lead" style="margin:0;">Ingresa con tu cuenta de administrador para continuar.</p>
     </div>
 
-    <div>
-      <h1>Ventas e inventario, en una sola vista.</h1>
-      <p>Controla existencias, registra productos y da seguimiento a cada pedido con datos que se actualizan al instante.</p>
-      <ul class="auth-points">
-        <li>
-          <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
-          Alertas visuales cuando un producto está por agotarse
-        </li>
-        <li>
-          <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
-          Cambia el estado de los pedidos de tus clientes
-        </li>
-        <li>
-          <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
-          Montos en soles (S/) y acceso solo para administradores
-        </li>
-      </ul>
-    </div>
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+      <label class="field">
+        <span>Correo electrónico</span>
+        <input class="input" type="email" formControlName="email" autocomplete="off"
+               placeholder="Ingresa tu correo"
+               [class.invalid]="email.touched && email.invalid">
+        <small class="hint" *ngIf="email.touched && email.invalid">Ingresa un correo válido.</small>
+      </label>
 
-    <div class="auth-foot">Acceso exclusivo para personal autorizado · Sesión protegida con JWT</div>
-  </aside>
+      <label class="field">
+        <span>Contraseña</span>
+        <input class="input" type="password" formControlName="password" autocomplete="new-password"
+               placeholder="Ingresa tu contraseña"
+               [class.invalid]="password.touched && password.invalid">
+        <small class="hint" *ngIf="password.touched && password.invalid">La contraseña es obligatoria.</small>
+      </label>
 
-  <main class="auth-main">
-    <div class="card auth-card">
-      <div class="auth-mobile-brand">
-        <app-logo [size]="34"></app-logo>
-        NEXUS ERP
+      <div class="alert alert-error" style="margin:0 0 12px;" role="alert" *ngIf="errorMsg">{{ errorMsg }}</div>
+      <div class="alert alert-info" style="margin:0 0 12px;" *ngIf="loading">
+        Conectando con el servidor. La primera consulta puede tardar hasta un minuto.
       </div>
 
-      <h2>Bienvenido de nuevo</h2>
-      <p class="lead">Ingresa con tu cuenta de administrador para continuar.</p>
-
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
-        <label class="field">
-          <span>Correo corporativo</span>
-          <input class="input" type="email" formControlName="email" autocomplete="username"
-                 placeholder="admin@inventario.com"
-                 [class.invalid]="email.touched && email.invalid">
-          <small class="hint" *ngIf="email.touched && email.invalid">Ingresa un correo válido.</small>
-        </label>
-
-        <label class="field">
-          <span>Contraseña</span>
-          <input class="input" type="password" formControlName="password" autocomplete="current-password"
-                 placeholder="Tu contraseña"
-                 [class.invalid]="password.touched && password.invalid">
-          <small class="hint" *ngIf="password.touched && password.invalid">La contraseña es obligatoria.</small>
-        </label>
-
-        <div class="alert alert-error" style="margin:0;" role="alert" *ngIf="errorMsg">{{ errorMsg }}</div>
-        <div class="alert alert-info" style="margin:0;" *ngIf="loading">
-          Conectando con el servidor. La primera consulta puede tardar hasta un minuto.
-        </div>
-
-        <button type="submit" class="btn btn-primary btn-block" [disabled]="loading">
-          <span class="spinner" *ngIf="loading"></span>
-          {{ loading ? 'Ingresando...' : 'Ingresar al panel' }}
-        </button>
-      </form>
-    </div>
-  </main>
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="loading">
+        <span class="spinner" *ngIf="loading"></span>
+        {{ loading ? 'Ingresando...' : 'Ingresar al panel' }}
+      </button>
+    </form>
+  </div>
 </div>

@@ -15,8 +15,8 @@ export class LoginComponent {
 
   constructor(private fb: FormBuilder, private api: ApiService, private router: Router) {
     this.loginForm = this.fb.group({
-      email: ['admin@inventario.com', [Validators.required, Validators.email]],
-      password: ['Password123', Validators.required]
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', Validators.required]
     });
   }
 
