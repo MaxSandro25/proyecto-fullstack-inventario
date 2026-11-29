@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/context/StoreContext';
 
-const API_URL = 'http://localhost:4000/api';
+const API_URL = 'https://proyecto-fullstack-inventario.onrender.com/api';
 
 export default function HomePage() {
   const [products, setProducts] = useState<any[]>([]);

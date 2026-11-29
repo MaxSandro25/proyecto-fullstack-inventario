@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   // Cambiarás esta URL por la de Render/Railway cuando despliegues en la nube
-  private apiUrl = 'http://localhost:4000/api';
+  private apiUrl = 'https://proyecto-fullstack-inventario.onrender.com/api';
 
   constructor(private http: HttpClient) {}
 
